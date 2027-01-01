@@ -1,0 +1,51 @@
+# Can deep learning beat the current model? (1 January 2027)
+
+**Short answer: not with the data we have.** Nothing passed the rules, so the daily call still uses the current model.
+
+## How it was tested
+`python pipeline.py`. Every model forecast the next Indore move for 584 days in 2024 and 2025, learning only from earlier days.
+The rules were committed before the full run (commit 57287fb). 2026 was not used.
+"Error cut" = how much smaller the error is than saying "no change". "Right" = of the UP/DOWN calls where the rate moved.
+
+| Model | Error cut 2024 | Error cut 2025 | Right 2024 | Right 2025 | Verdict |
+|---|---|---|---|---|---|
+| **Current model (Ridge)** | 6.7% | 8.1% | 79% | 78% | stays |
+| Average of current model and networks | 7.0% | 9.2% | 82% | 81% | fail: gain too small, could be luck (p = 0.17 before correction) |
+| Error correction | 6.9% | 7.3% | 82% | 78% | fail |
+| Transformer | 6.4% | 7.8% | 78% | 79% | fail |
+| Ridge, all inputs | 6.1% | 8.2% | 80% | 80% | fail |
+| BiGRU | 5.8% | 7.9% | 77% | 77% | fail |
+| LSTM | 5.9% | 7.1% | 77% | 80% | fail |
+| Random forest | 6.1% | 5.5% | 76% | 76% | fail |
+| Boosted trees | 4.5% | 4.8% | 78% | 76% | fail |
+| TSMixer | 2.9% | -1.2% | 77% | 74% | fail |
+| Linear network | 1.6% | -3.1% | 74% | 71% | fail |
+| Chronos-2 + Chicago (ready-trained) | -1.2% | 1.9% | 80% | 2 calls only | fail |
+| Chronos-2, prices only | -6.0% | -0.2% | 12 calls only | 1 call only | fail |
+| CNN-BiGRU-Attention, 60 days (paper's network) | -0.1% | -0.9% | no calls | no calls | fail |
+| Paper's exact recipe on price levels | -1034% | -430% | 53% | 49% | fail |
+
+The current model was itself tuned on 2024-2025, which gives it some advantage here.
+
+## After-the-fact checks (not part of the rules)
+- The paper's network does learn when given an easy artificial pattern, so the code works.
+- With a 20-day window it cut error by 4.4% and 2.7% (`posthoc.py`), still worse than the current model. A first look at only three quarters had seemed better than the current model; all eight did not.
+
+## The paper: Li et al. 2025, doi 10.1145/3789297.3789333
+- Crude oil, 1990 to May 2025, last 20% as test, one day ahead. Best model: RMSE 3.79, MAE 2.13, R2 0.957.
+- "Tomorrow = today" on the same period, calculated here from public EIA prices: RMSE 2.46, MAE 1.30, R2 0.982. The paper does not report this comparison.
+- Its text says all Diebold-Mariano p-values are below 0.05, but its Table 4 shows 0.07 and 0.75 for two of the three rivals.
+
+## Other papers used
+- Zeng et al. 2023, arXiv 2205.13504: simple linear networks can beat Transformers.
+- Chen et al. 2023, arXiv 2303.06053: TSMixer.
+- Upadhyay 2026, arXiv 2611.12141: 0 of 160 ready-trained model tests beat "no change" on index futures (abstract read).
+- Rahimikia et al. 2025, arXiv 2511.18578: ready-trained models generally do poorly on daily returns (abstract read).
+- Wang and Zhang 2026, arXiv 2601.06371: ready-trained models do well on monthly farm prices (abstract read).
+
+## Why the big models do not win
+Nearly all the useful information is one number: last night's Chicago move. About 900 days is very little for a network, and the good networks mostly rediscover the same rule (their forecasts are 87 to 93% correlated with the current model's).
+
+## What could help
+New information rather than bigger models: palm oil prices (Bursa Malaysia), Indian futures, import duty and news, and more years of Indore rates.
+The average of current model and networks may be run beside the daily call in 2027, as a trial only.
