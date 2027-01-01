@@ -39,6 +39,7 @@ Palm oil prices are saved in `data/palm.csv` on each run; the site shows only th
   - An empty cell means no price for that market that day (closed, or not yet final). Nothing is filled in.
   - TIMING: Chicago's price for a date is known only after midnight in India, so a morning forecast may use only earlier Chicago and Malaysia rows.
   - Both futures series change contract month from time to time, which adds small jumps. Malaysia's are marked in `note`; Chicago's are not.
+- **Same table in Rs per 10 kg for all three: `data/all_prices_rs.csv`** (`python build_prices_inr.py`). Exchange rates in `data/fx.csv`: US Federal Reserve via github.com/datasets, and rupee rates from 25 Dec 2026 from a Yahoo copy. Import duty, freight, refining and tax are not included.
 - Chicago after the older file: `data/cbot_soyoil_late2026.csv` (5 Oct to 30 Dec 2026), same source.
 - Malaysian palm oil, Jun 2022 to Jul 2026: `data/palm_history.csv`, from github.com/tngkuanas/StatArbFCPO (originally TradingView). Neither project states a licence.
 - USD/INR and Brent: github.com/datasets. Tested, not used in the final model.
