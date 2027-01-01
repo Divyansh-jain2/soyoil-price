@@ -59,6 +59,20 @@ Nearly all the useful information is one number: last night's Chicago move. Abou
 Limits: the word rules misread some headlines (an Indonesian export duty cut, or scrapping a duty-free quota, can be scored as an Indian duty cut).
 Duty news came on only 58 days in three years, too few to learn a reliable size of effect. That does not mean duty changes are harmless.
 
+## Second news test, with an AI reader and no Chicago price (`python news_model.py --test`)
+A language model (Qwen3-4B, run locally) says what happened in each headline; fixed market logic turns that into up or down.
+On 60 fresh hand-marked headlines it got 88% of price-moving ones right (old word rules: 62%). Marks were made by Claude, not a trader.
+It read 5,391 headlines. The forecast still FAILED the rules fixed beforehand:
+
+| News + Indore's own moves | Calls 2024 | Right 2024 | Calls 2025 | Right 2025 | Verdict |
+|---|---|---|---|---|---|
+| Next rate | 147 | 55% | 62 | 56% | fail (60% needed) |
+| 5 trading days ahead | 186 | 44% | 55 | 50% | fail |
+
+"Right" leaves out days with no price change. Higher model confidence did not mean more often right.
+Why: market news matches Chicago (+0.26) and Indore's move on the SAME day (+0.20), but only weakly the next day (+0.15; Chicago's close gives 0.44).
+News mostly reports moves that have already happened. This diagnosis was made after the result.
+
 ## What could help
 New information rather than bigger models: palm oil prices (Bursa Malaysia), Indian futures, and more years of Indore rates.
 The average of current model and networks may be run beside the daily call in 2027, as a trial only.

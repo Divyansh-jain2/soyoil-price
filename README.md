@@ -17,6 +17,12 @@ On most Mondays there is no new Chicago close, so the answer will nearly always 
 Fully automatic Chicago prices are NOT working yet. Yahoo's download address (query1.finance.yahoo.com) has a
 robots file that forbids automated use, so it was removed.
 
+## News report (no typing needed)
+`python news_today.py` fetches Indore rates, the Malaysian palm oil price (mpoc.org.my) and headlines, and shows which way the news leans, why, and any duty warning.
+**Its direction failed testing (a coin toss). Use it as a news reader and duty alarm, not to decide when to buy or sell.**
+Needs `pip install torch transformers`, about 8 GB of disk and 16 GB of memory. `python news_today.py --review` shows its score on new days.
+Palm oil prices are saved in `data/palm.csv` on each run; the site shows only the last 10 trading days, so run it at least once a week.
+
 ## Final test (Jan to 6 Oct 2026, not used for tuning)
 - 230 days, 93 calls: 60 right, 21 no change, 12 wrong.
 - Leaving out no-change days: 83% right (likely range 74 to 92%).

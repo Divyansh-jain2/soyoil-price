@@ -47,11 +47,14 @@ def score(p,mv):
 def test():
     END=pd.Timestamp('2025-12-31'); s=rates(); s=s[s.index<=END]; n=readings(); n=n[n.date<=END]; days=s.index[6:]; F=features(days,s,n); L=np.log(s)
     print(f"{len(n)} headlines read, {(n.event!='N').sum()} with an effect on price; average {F.stories.mean():.1f} per day")
+    stat={}
     for h in(1,5):
         mv=(L.shift(-(h-1))-L.shift(1))[days]; R={}; P={}
         for k,c in MODELS.items(): P[k]=walk(F,mv,c,h,'2024-01','2025-12'); R.update({(k,y):score(P[k][y],mv[y]) for y in('2024','2025')})
         print(f'\n== {h} trading day(s) ahead'); print(pd.DataFrame(R).T.round(3).to_string())
         a,b=(lambda y:R['news + Indore',y]),(lambda y:R['Indore only',y]); ok=all(a(y)['log_loss']<b(y)['log_loss'] and a(y)['calls']>=30 and a(y)['right_calls']>=60 for y in('2024','2025')); print('VERDICT:','PASS' if ok else 'FAIL')
+        q=P['news + Indore']; w=mv[q.index]; u=w.notna()&(w!=0)&((q-.5).abs()>=CALL-.5); stat[str(h)]=dict(passed=bool(ok),right=int(((q>.5)==(w>0))[u].sum()),of=int(u.sum()))
         p=P['news + Indore']; z=mv[p.index]; k=z.notna()&(z!=0); conf=np.maximum(p,1-p)[k]; good=((p>.5)==(z>0))[k]
         print('is the confidence honest?'); print(good.groupby(pd.cut(conf,[.5,.55,.6,.65,.7,1],right=False)).agg(['size','mean']).round(2).T.to_string())
+    json.dump(stat,open(os.path.join(HERE,'news_status.json'),'w'),indent=1)
 if __name__=='__main__' and '--test' in sys.argv: test()

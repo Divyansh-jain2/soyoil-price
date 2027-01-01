@@ -1,5 +1,7 @@
 """Daily news forecast for the Indore refined soy oil rate. Nothing to type.
-Every morning:  python news_today.py            (fetches rates, palm oil price and headlines, reads them, gives direction + confidence)
+Every morning:  python news_today.py            (fetches rates, palm oil price and headlines, reads them, shows which way the news leans)
+The news model FAILED its 2024-2025 test (see MODELS.md). It is kept as a news reader and duty alarm, and to be scored on new days.
+The column p_up in the log is the model's own raw figure, not a tested confidence.
 Score so far:   python news_today.py --review
 First run downloads the reading model (about 8 GB)."""
 import csv,datetime as dt,json,os,sys,warnings; warnings.filterwarnings('ignore')
@@ -22,15 +24,18 @@ def run():
     except Exception as e: P=[]; warn.append(f'palm oil price not available today ({type(e).__name__})')
     print('Fetching headlines...',flush=True); warn+=collect_news.catch_up(); k=news_reader.read_new()
     s=rates(); s=s[s.index<pd.Timestamp(day)]; n=readings(); last=s.index[-1]; w=n[(n.date>=last)&(n.date<pd.Timestamp(day))].copy(); hit=w[w.event!='N']
-    print(f"\nFORECAST FOR {day}   (last Indore rate {last.date()}: Rs {s.iloc[-1]:g} per 10 kg)")
+    print(f"\nNEWS REPORT FOR {day}   (last Indore rate {last.date()}: Rs {s.iloc[-1]:g} per 10 kg)")
     st=json.load(open(STATUS)) if os.path.exists(STATUS) else {}; out=[]
     for h,name in((1,'Next rate'),(5,'5 trading days ahead')):
         p,c=forecast(pd.Timestamp(day),s,n,h,MODELS['news + Indore']); pn,_=forecast(pd.Timestamp(day),s,n,h,MODELS['news only']); q=call(p); conf=max(p,1-p)
-        print(f"\n{name}: {q}   confidence {conf:.0%} {'(leans '+('up' if p>.5 else 'down')+')' if q=='NO CLEAR CALL' else ''}\n   from news alone: {max(pn,1-pn):.0%} {'up' if pn>.5 else 'down'}\n   tested on 2024-2025: {st.get(str(h),'not tested')}"); out.append((h,q,conf,p,c))
+        r=st.get(str(h)); lean='UP' if p>=CALL else 'DOWN' if p<=1-CALL else 'MIXED, no clear direction'
+        print(f"\n{name}: news leans {lean}")
+        if r: print(f"   Real confidence: {100*r['right']/r['of']:.0f}% (right {r['right']} of {r['of']} times in 2024-2025)."+('' if r['passed'] else ' That is a coin toss: the news model FAILED its test, so do not buy or sell on it.'))
+        out.append((h,q,conf,p,c))
     mood=hit.score.mean() if len(hit) else 0
     print(f"\nNews since the last rate: {len(w)} read, {(hit.score>0).sum()} push price up, {(hit.score<0).sum()} push it down. News mood {mood:+.2f} (from -1 bad for price to +1 good for price)")
     for r in hit.reindex(hit.score.abs().sort_values(ascending=False).index).head(8).itertuples(): print(f"   {'UP  ' if r.score>0 else 'DOWN'} {EVENTS[r.event][1]}: {r.headline[:95]}")
-    if len(P)>1: print(f'\nMalaysian palm oil {P[-1][0]}: RM {P[-1][1]:g} ({100*(P[-1][1]/P[-2][1]-1):+.1f}% on the day'+(f', {100*(P[-1][1]/P[-6][1]-1):+.1f}% over 5 days' if len(P)>5 else '')+'). Shown for information; not yet used in the confidence.')
+    if len(P)>1: print(f'\nMalaysian palm oil {P[-1][0]}: RM {P[-1][1]:g} ({100*(P[-1][1]/P[-2][1]-1):+.1f}% on the day'+(f', {100*(P[-1][1]/P[-6][1]-1):+.1f}% over 5 days' if len(P)>5 else '')+'). Shown for information; not used in the direction.')
     duty=n[(n.event.isin(['C','D']))&(n.date>=pd.Timestamp(day)-pd.Timedelta(days=3))&(n.date<pd.Timestamp(day))]
     if len(duty): print('\nDUTY WARNING: prices may jump far more than usual.'); [print('  ',d.date(),h[:100]) for d,h in zip(duty.date,duty.headline)]
     for x in warn: print('NOTE:',x)

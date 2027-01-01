@@ -22,6 +22,9 @@ Read README.md, common.py, backtest.py, final.py, predict.py, sentiment.py and m
 - Step 4: started. SOPA's page shows no publishing time. At 16:33 India time on 1 Jan 2027 that day's rate was not up yet (or it was a holiday). Check on more days.
 - Step 5: done for now. `collect_news.py` gathered 11,923 dated headlines from GDELT (open data), 2023 to 2026. Gaps: 23 Mar 2023 and 14 Jun to 1 Jul 2025 have no GDELT file.
   News FAILED the test (`test_news.py`, rules committed before the result), so it stays out of the daily call. See MODELS.md.
+- AI news reader and news-only direction model: built and tested, FAILED (see MODELS.md). `news_today.py` runs daily as a news reader, duty alarm and palm oil price recorder.
+- Next idea: test Malaysian palm oil PRICES. Needs history from 2023 (owner upload) or some months of `data/palm.csv`.
+- SOPA: the 1 Jan 2027 rate was still not published at 19:49 India time (or it was a holiday).
 - Model contest: done. Nothing beat the current model. See MODELS.md.
 - Step 6: saving and scoring done (`forecast_log.csv`, `SCORE.md`). Schedule not set up.
 
