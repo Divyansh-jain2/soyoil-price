@@ -17,6 +17,8 @@ Read README.md, common.py, backtest.py, final.py, predict.py, sentiment.py and m
 - Step 1: done for Indore (sopa.org works, no robots rules found). Yahoo's robots file forbids automated downloads, so Chicago is typed by hand for now.
 - Step 2: done. `test_dates.py` checks 1,109 past days plus Saturday, Monday, holiday and midnight cases.
 - Step 3: waiting for a permitted source of Chicago closes from 5 Oct 2026. The model has not been changed.
+  Checked on 1 Jan 2027, none usable by a program: Yahoo query1 (robots file forbids), data.nasdaq.com (robots file forbids data downloads), Investing.com (blocks robots, 403), Barchart (robots file allows pages, but it answers with an empty robot-check page), CME and Stooq (connection cut). Do not work around these.
+  Next: the owner downloads a daily Chicago soyoil history by hand, 1 Sep to 31 Dec 2026, and adds the file. Check it against the old file in September first.
 - Step 4: started. SOPA's page shows no publishing time. At 16:33 India time on 1 Jan 2027 that day's rate was not up yet (or it was a holiday). Check on more days.
 - Step 5: not started. Business Standard refuses automated access (403).
 - Step 6: saving and scoring done (`forecast_log.csv`, `SCORE.md`). Schedule not set up.
