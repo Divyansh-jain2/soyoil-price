@@ -2,25 +2,32 @@
 
 Gives a **one-day** call each morning: UP, DOWN or NO CLEAR CALL.
 
-## Use it with Claude Code
-Unzip, open Claude Code in this folder and say:
-> Install what predict.py needs, run `python predict.py --auto`, fix any download problem, then show me today's call.
+## Every morning (Monday to Saturday, before 9:00 in India)
+1. Look up last night's % change in Chicago soyoil (CBOT ZL), close to close.
+2. Run `python predict.py --auto --chicago 1.5` (your number in place of 1.5).
 
-Without internet data: `python predict.py --rate 1395 --before 1390 --chicago 1.5 --news "headline"`.
-`python predict.py --review` compares saved forecasts with the real rates.
+Indore rates download by themselves from sopa.org. The forecast is saved in `forecast_log.csv`; the first one of the day stands.
+If more than one Chicago night is needed (after an Indore holiday), the program says so. Type 0 for a night Chicago was closed.
+On most Mondays there is no new Chicago close, so the answer will nearly always be NO CLEAR CALL. That is normal.
 
-`--auto` and `--review` have NOT been tested against the live sites. Manual mode has been tested.
+`python predict.py --review` updates the running score in `SCORE.md`.
+`python predict.py --rate 1395 --before 1390 --chicago 1.5 --no-save` tries numbers without recording them.
+`python test_dates.py` checks that the daily program uses the same information as the tested model.
+
+Fully automatic Chicago prices are NOT working yet. Yahoo's download address (query1.finance.yahoo.com) has a
+robots file that forbids automated use, so it was removed.
 
 ## Final test (Jan to 6 Oct 2026, not used for tuning)
 - 230 days, 93 calls: 60 right, 21 no change, 12 wrong.
 - Leaving out no-change days: 83% right (likely range 74 to 92%).
+- The 6 Oct test day used an unfinished Chicago price (see Data). It was an UP call that ended in no change. Without it: 92 calls, 60 right, 20 no change, 12 wrong.
 - Average price error was not better than assuming no change. Trust the direction more than the rupee figure.
 - Acting after the day's rate had already moved: 53%, a coin toss.
 - News score made results worse, so it is shown for information and duty warnings only.
 
 ## Data
 - Indore rates: sopa.org, 2023 to 2026. The lower figure of each daily range is used.
-- Chicago soyoil (ZL): Yahoo Finance data via github.com/Neto25-creator/machine-learning-soja, to 5 Oct 2026.
+- Chicago soyoil (ZL): Yahoo Finance data via github.com/Neto25-creator/machine-learning-soja, to 5 Oct 2026. The last row (5 Oct, 69.76) was saved at 11:56 UTC, before Chicago closed, so it is not a final close. It must be replaced when new data is added.
 - USD/INR and Brent: github.com/datasets. Tested, not used in the final model.
 - News: Business Standard edible oil headlines. Only 81, about two a month.
 

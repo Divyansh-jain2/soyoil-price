@@ -1,0 +1,2 @@
+for_date,made_at_ist,on_time,rate_date,rate,call,expected,low,high,chicago_pct,chicago_source,note
+2027-01-01,2027-01-01 16:32,no,2026-12-31,1395.0,UP,1405,1395,1418,2.66,yahoo,"made by the original --auto; row converted to the new format"

@@ -13,6 +13,14 @@ Read README.md, common.py, backtest.py, final.py, predict.py, sentiment.py and m
 - After the day's rate has moved, the next day is a coin toss (53%).
 - News scores made results worse, but there were only 81 headlines. News is used only for information and duty warnings.
 
+## Progress (1 Jan 2027)
+- Step 1: done for Indore (sopa.org works, no robots rules found). Yahoo's robots file forbids automated downloads, so Chicago is typed by hand for now.
+- Step 2: done. `test_dates.py` checks 1,109 past days plus Saturday, Monday, holiday and midnight cases.
+- Step 3: waiting for a permitted source of Chicago closes from 5 Oct 2026. The model has not been changed.
+- Step 4: started. SOPA's page shows no publishing time. At 16:33 India time on 1 Jan 2027 that day's rate was not up yet (or it was a holiday). Check on more days.
+- Step 5: not started. Business Standard refuses automated access (403).
+- Step 6: saving and scoring done (`forecast_log.csv`, `SCORE.md`). Schedule not set up.
+
 ## Do this in order
 1. Install requirements.txt and run `python predict.py --auto`. It has never been tested on the live sites. Fix download or parsing problems. If a site is blocked, tell the owner the exact domain to allow. Do not bypass blocks or robots rules.
 2. Check the dates: use only completed Chicago closes, handle Saturdays, Mondays and holidays, and never use information that was not available that morning in India.
