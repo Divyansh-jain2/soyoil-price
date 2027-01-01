@@ -30,23 +30,25 @@ class Reader:
         import torch; from transformers import AutoTokenizer,AutoModelForCausalLM
         s.t=torch; torch.set_num_threads(threads or os.cpu_count() or 4); s.tok=AutoTokenizer.from_pretrained(model); s.m=AutoModelForCausalLM.from_pretrained(model,dtype=torch.bfloat16).eval()
         if torch.cuda.is_available(): s.m.cuda()
+        else:                                     # keep the weights in memory, not re-read from disk (much faster on a 16 GB computer)
+            for p in s.m.parameters(): p.data=p.data.clone()
         msg=[{'role':'system','content':GUIDE}]+[x for h,a in SHOTS for x in({'role':'user','content':h},{'role':'assistant','content':a})]+[{'role':'user','content':'@@@'}]
         try: p=s.tok.apply_chat_template(msg,tokenize=False,add_generation_prompt=True,enable_thinking=False)
         except TypeError: p=s.tok.apply_chat_template(msg,tokenize=False,add_generation_prompt=True)
         s.pre,s.post=p.split('@@@'); s.ids=[s.tok.encode(w,add_special_tokens=False)[0] for w in EVENTS]; assert len(set(s.ids))==len(EVENTS)
         s.P=s.tok(s.pre,return_tensors='pt',add_special_tokens=False).input_ids.to(s.m.device)
-    def read(s,heads,batch=16,progress=None):
+    def read(s,heads,batch=8,progress=None):
         "for each headline: (score, event letter, how sure the model is)"
         t=s.t; out=[None]*len(heads); order=sorted(range(len(heads)),key=lambda i:len(heads[i])); import copy
         with t.inference_mode():
             base=s.m(s.P,use_cache=True).past_key_values
             for b in range(0,len(order),batch):
                 ix=order[b:b+batch]; E=[s.tok.encode(heads[i][:200]+s.post,add_special_tokens=False) for i in ix]; L=max(map(len,E))
-                x=t.tensor([e+[s.tok.pad_token_id]*(L-len(e)) for e in E],device=s.m.device); c=copy.deepcopy(base); c.batch_repeat_interleave(len(ix))
+                c=None; x=t.tensor([e+[s.tok.pad_token_id]*(L-len(e)) for e in E],device=s.m.device); c=copy.deepcopy(base); c.batch_repeat_interleave(len(ix))
                 mask=t.cat([t.ones(len(ix),s.P.shape[1],dtype=t.long),t.tensor([[1]*len(e)+[0]*(L-len(e)) for e in E])],1).to(s.m.device)
-                lg=s.m(x,past_key_values=c,attention_mask=mask,use_cache=True).logits
+                lg=s.m(x,past_key_values=c,attention_mask=mask,use_cache=True,logits_to_keep=max(len(e) for e in E)-min(len(e) for e in E)+1).logits; off=L-lg.shape[1]
                 for j,i in enumerate(ix):
-                    p=t.softmax(lg[j,len(E[j])-1,s.ids].float(),0).tolist(); k=max(range(len(p)),key=p.__getitem__); out[i]=(sum(q*v for q,v in zip(p,SIGN.values())),list(EVENTS)[k],p[k])
+                    p=t.softmax(lg[j,len(E[j])-1-off,s.ids].float(),0).tolist(); k=max(range(len(p)),key=p.__getitem__); out[i]=(sum(q*v for q,v in zip(p,SIGN.values())),list(EVENTS)[k],p[k])
                 if progress and b//batch%20==0: progress(b+len(ix),len(heads))
         return out
 
