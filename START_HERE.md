@@ -1,0 +1,30 @@
+# Instructions for Claude Code
+
+The owner sells soybean oil cartons in India and wants a daily UP / DOWN / NO CLEAR CALL forecast for the Indore refined soy oil rate (Rs per 10 kg). They are not a programmer: explain things in simple words.
+
+Read README.md, common.py, backtest.py, final.py, predict.py, sentiment.py and model.json before changing anything.
+
+## What is done
+- Indore rates from sopa.org: 2 Jan 2023 to 31 Dec 2026, lower figure of each daily range.
+- Chicago soyoil (Yahoo ZL=F) only up to 5 Oct 2026.
+- Main finding: Indore's move on day t follows the Chicago close of the night before (correlation 0.44). That close is known before the Indian market opens.
+- Locked model: Ridge regression on Chicago's overnight change (capped at 3%) and Indore's last move. It calls only if the expected move is 0.3% or more, which needs a Chicago move of about 1.2%.
+- Tuned on 2024-2025. Final test 1 Jan to 6 Oct 2026: 93 calls in 230 days, 60 right, 21 no change, 12 wrong. The rupee estimate did not beat "no change" on average error.
+- After the day's rate has moved, the next day is a coin toss (53%).
+- News scores made results worse, but there were only 81 headlines. News is used only for information and duty warnings.
+
+## Do this in order
+1. Install requirements.txt and run `python predict.py --auto`. It has never been tested on the live sites. Fix download or parsing problems. If a site is blocked, tell the owner the exact domain to allow. Do not bypass blocks or robots rules.
+2. Check the dates: use only completed Chicago closes, handle Saturdays, Mondays and holidays, and never use information that was not available that morning in India.
+3. Download the missing Chicago data and check that it matches the old file where dates overlap. WITHOUT changing the model, test it from 7 Oct to 31 Dec 2026. Report right, no change and wrong, and compare with "always up" and "same as yesterday".
+4. Find out what time SOPA publishes its rate, if possible, and say whether the owner can really act before the price moves.
+5. Collect many more dated edible oil headlines from sites that allow it. Improve the news part using data up to 2025 only. 2026 has now been seen, so it is no longer a clean test. Add news to the model only if it clearly helps, then judge it on new days from 2027.
+6. Make the daily run save every forecast BEFORE the result is known, and keep a running score in the repo. Once it works, show the owner how to schedule it every morning, Monday to Saturday, before the Indian market opens.
+
+## Rules
+- Never invent prices, news or results. If data is missing, say so.
+- Do not keep adjusting the model to make past results look better.
+- Report bad results as clearly as good ones.
+
+## Finish each session with
+Today's call, expected rate, usual range, effect per carton of 12 x 1 litre (10.92 kg), any duty warning, the running score, and what is left to do. Save the work to the repo.
