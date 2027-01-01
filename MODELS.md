@@ -73,6 +73,30 @@ It read 5,391 headlines. The forecast still FAILED the rules fixed beforehand:
 Why: market news matches Chicago (+0.26) and Indore's move on the SAME day (+0.20), but only weakly the next day (+0.15; Chicago's close gives 0.44).
 News mostly reports moves that have already happened. This diagnosis was made after the result.
 
+## Chicago or Malaysia? (`python palm_test.py`, 879 days, 2023 to 2025)
+Link with Indore's move on day t (0 = none, 1 = perfect):
+
+| | Yesterday's close (known that morning) | Same day's close (not known yet) |
+|---|---|---|
+| Chicago soybean oil | **0.46** | 0.21 |
+| Malaysian palm oil | 0.26 | **0.44** |
+
+| Model | Error cut 2024 | Error cut 2025 | Right 2024 | Right 2025 | Verdict |
+|---|---|---|---|---|---|
+| Current model (Chicago) | 6.9% | 8.1% | 80% | 78% | stays |
+| Palm instead of Chicago | 3.0% | -2.1% | 78% | 53% | fail |
+| Chicago + palm | 7.7% | 5.9% | 82% | 76% | fail |
+| What if the same day's palm close were known | 11.2% | 16.1% | 83% | 88% | not usable: known only at 3:30 pm India time |
+
+Idea to test: Malaysia opens at 8:00 am India time. Its first hour may already show part of the same-day move. This needs palm prices at 8:00 to 9:00 am India time, which we do not have.
+Trap avoided: rows stamped 21:00 in the source belong to the NEXT trading day (see build_palm.py).
+
+## Current model on new days, 7 Oct to 31 Dec 2026 (`python test_q4.py`)
+67 days, model unchanged. 22 calls: 11 right, 6 no change, 5 wrong (69% right when the price moved; few calls, so uncertain).
+Same as yesterday: 47 calls, 22 right, 13 no change, 12 wrong (65%). Always up: 22 right, 19 no change, 26 wrong.
+Average error Rs 5.53, no better than "no change" (Rs 5.31).
+Caution: these Chicago prices match our old file only roughly in September 2026 (daily changes 0.86 correlated), and 30 and 31 December may be unfinished.
+
 ## What could help
-New information rather than bigger models: palm oil prices (Bursa Malaysia), Indian futures, and more years of Indore rates.
+New information rather than bigger models: palm oil prices at 8:00 to 9:00 am India time, Indian futures, and more years of Indore rates.
 The average of current model and networks may be run beside the daily call in 2027, as a trial only.

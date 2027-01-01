@@ -16,14 +16,12 @@ Read README.md, common.py, backtest.py, final.py, predict.py, sentiment.py and m
 ## Progress (1 Jan 2027)
 - Step 1: done for Indore (sopa.org works, no robots rules found). Yahoo's robots file forbids automated downloads, so Chicago is typed by hand for now.
 - Step 2: done. `test_dates.py` checks 1,109 past days plus Saturday, Monday, holiday and midnight cases.
-- Step 3: waiting for a permitted source of Chicago closes from 5 Oct 2026. The model has not been changed.
-  Checked on 1 Jan 2027, none usable by a program: Yahoo query1 (robots file forbids), data.nasdaq.com (robots file forbids data downloads), Investing.com (blocks robots, 403), Barchart (robots file allows pages, but it answers with an empty robot-check page), CME and Stooq (connection cut). Do not work around these.
-  Next: the owner downloads a daily Chicago soyoil history by hand, 1 Sep to 31 Dec 2026, and adds the file. Check it against the old file in September first.
+- Step 3: done with Chicago prices from a public project: 22 calls, 11 right, 6 no change, 5 wrong (see MODELS.md). Download sites checked and NOT usable by a program: Yahoo query1, data.nasdaq.com, Investing.com, Barchart, CME, Stooq. Do not work around their blocks.
 - Step 4: started. SOPA's page shows no publishing time. At 16:33 India time on 1 Jan 2027 that day's rate was not up yet (or it was a holiday). Check on more days.
 - Step 5: done for now. `collect_news.py` gathered 11,923 dated headlines from GDELT (open data), 2023 to 2026. Gaps: 23 Mar 2023 and 14 Jun to 1 Jul 2025 have no GDELT file.
   News FAILED the test (`test_news.py`, rules committed before the result), so it stays out of the daily call. See MODELS.md.
 - AI news reader and news-only direction model: built and tested, FAILED (see MODELS.md). `news_today.py` runs daily as a news reader, duty alarm and palm oil price recorder.
-- Next idea: test Malaysian palm oil PRICES. Needs history from 2023 (owner upload) or some months of `data/palm.csv`.
+- Palm oil PRICES tested: yesterday's palm close does not improve the model; the same day's palm move is closely linked to Indore. Next idea: palm price at 8:00 to 9:00 am India time.
 - SOPA: the 1 Jan 2027 rate was still not published at 19:49 India time (or it was a holiday).
 - Model contest: done. Nothing beat the current model. See MODELS.md.
 - Step 6: saving and scoring done (`forecast_log.csv`, `SCORE.md`). Schedule not set up.
