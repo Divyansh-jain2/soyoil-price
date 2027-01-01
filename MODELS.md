@@ -91,6 +91,33 @@ Link with Indore's move on day t (0 = none, 1 = perfect):
 Idea to test: Malaysia opens at 8:00 am India time. Its first hour may already show part of the same-day move. This needs palm prices at 8:00 to 9:00 am India time, which we do not have.
 Trap avoided: rows stamped 21:00 in the source belong to the NEXT trading day (see build_palm.py).
 
+## Trends and moving averages (`python trend_test.py`, 2023 to 2025)
+Owner's idea: compare the trend, not the price. Only % changes and gaps to moving averages are used, so currency and price level do not matter. Rules were committed before the results.
+
+Do they share the same trend? (link, and share of days with the same direction; Chicago and Malaysia up to that morning)
+
+| Trend over | Chicago | Malaysia |
+|---|---|---|
+| 5 days | 0.51, 72% | 0.47, 68% |
+| 10 days | 0.45, 71% | 0.46, 69% |
+| 20 days | 0.39, 64% | 0.47, 69% |
+| 60 days | 0.21, 55% | 0.64, 73% |
+
+Does the trend point to the NEXT Indore move? (link)
+
+| Known that morning | Chicago | Malaysia |
+|---|---|---|
+| 1-day change | 0.42 | 0.21 |
+| 3-day change | 0.18 | 0.02 |
+| 5-day change | 0.12 | -0.01 |
+| 20-day change | 0.05 | -0.01 |
+| Above 10-day EMA | 0.17 | 0.02 |
+| Above 20-day EMA | 0.11 | 0.00 |
+
+Adding these trends to the model (Chicago, Malaysia, both; next rate and 5 days ahead): all six tests FAIL (p 1.00). Model unchanged.
+For 5 days ahead, no version beat "no change" on error.
+The 1-day link is 0.42 here and 0.46 above because the two tests treat days without a new Chicago close differently.
+
 ## Current model on new days, 7 Oct to 31 Dec 2026 (`python test_q4.py`)
 67 days, model unchanged. 22 calls: 11 right, 6 no change, 5 wrong (69% right when the price moved; few calls, so uncertain).
 Same as yesterday: 47 calls, 22 right, 13 no change, 12 wrong (65%). Always up: 22 right, 19 no change, 26 wrong.
