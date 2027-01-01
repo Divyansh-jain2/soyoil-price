@@ -35,6 +35,48 @@ def day(d):
             h=headline(l[0])
             if h and KEY.search(h.replace(' ','-')): out.setdefault(h.lower(),(h,l[0]))
     return d,list(out.values())
+QUARTER='https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/{:%Y%m%d%H%M}00.gkg.csv.zip'
+def quarter(q):
+    "stories from one 15-minute file (out within minutes); None if missing"
+    for k in range(3):
+        try:
+            r=requests.get(QUARTER.format(q),timeout=60)
+            if r.status_code==404: return None
+            r.raise_for_status(); z=zipfile.ZipFile(io.BytesIO(r.content)); t=z.read(z.namelist()[0]).decode('utf8','ignore'); break
+        except (requests.RequestException,zipfile.BadZipFile):
+            if k==2: return None
+            time.sleep(1+k)
+    out={}
+    for l in t.split('\n'):
+        u=l.split('\t',5)[4] if l.count('\t')>5 else ''
+        if u.startswith('http') and KEY.search(u):
+            h=headline(u)
+            if h and KEY.search(h.replace(' ','-')): out.setdefault(h.lower(),(h,u))
+    return list(out.values())
+def fresh_day(d):
+    "one UTC day from its 96 quarter-hour files, for when the daily file is not out yet. Returns (stories, files missing)"
+    from concurrent.futures import ThreadPoolExecutor
+    T=[dt.datetime.combine(d,dt.time())+dt.timedelta(minutes=15*k) for k in range(96)]
+    with ThreadPoolExecutor(8) as ex: R=list(ex.map(quarter,T))
+    out={}
+    for x in R:
+        for h,u in x or []: out.setdefault(h.lower(),(h,u))
+    return list(out.values()),sum(x is None for x in R)
+def catch_up():
+    "collect every finished UTC day not collected yet; used by the morning program. Returns warnings."
+    done={r['date'] for r in csv.DictReader(open(DONE)) if r['stories']!='no file' and not r['stories'].startswith('error')}; last=dt.datetime.now(dt.timezone.utc).date()
+    seen={r['headline'].lower() for r in csv.DictReader(open(OUT))}; warn=[]
+    for d in (last-dt.timedelta(k) for k in range(30,0,-1)):
+        if str(d) in done: continue
+        x=day(d)[1]
+        if not isinstance(x,list):
+            x,miss=fresh_day(d)
+            if miss>8: warn.append(f'news for {d} is incomplete ({miss} of 96 files missing)')
+            if miss==96: continue
+        new=[(h,u) for h,u in sorted(x) if h.lower() not in seen]; seen|={h.lower() for h,u in new}
+        with open(OUT,'a',newline='') as f: csv.writer(f,lineterminator='\n').writerows([d,h,urlsplit(u).netloc.removeprefix('www.'),u] for h,u in new)
+        with open(DONE,'a',newline='') as f: csv.writer(f,lineterminator='\n').writerow([d,len(new)])
+    return warn
 def main():
     seen=set(); done={}
     if os.path.exists(DONE):
