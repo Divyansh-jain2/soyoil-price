@@ -119,10 +119,19 @@ For 5 days ahead, no version beat "no change" on error.
 The 1-day link is 0.42 here and 0.46 above because the two tests treat days without a new Chicago close differently.
 
 ## Current model on new days, 7 Oct to 31 Dec 2026 (`python test_q4.py`)
-67 days, model unchanged. 22 calls: 11 right, 6 no change, 5 wrong (69% right when the price moved; few calls, so uncertain).
-Same as yesterday: 47 calls, 22 right, 13 no change, 12 wrong (65%). Always up: 22 right, 19 no change, 26 wrong.
-Average error Rs 5.53, no better than "no change" (Rs 5.31).
-Caution: these Chicago prices match our old file only roughly in September 2026 (daily changes 0.86 correlated), and 30 and 31 December may be unfinished.
+67 days, model unchanged. 19 calls: 10 right, 6 no change, 3 wrong (77% right when the price moved; few calls, so uncertain).
+Same as yesterday: 47 calls, 22 right, 13 no change, 12 wrong (65%). Always up: 46%. Always down: 54%.
+Average error Rs 5.51, no better than "no change" (Rs 5.31).
+CORRECTION: the first version said 22 calls, 11 right, 6 no change, 5 wrong (69%). Its Chicago file had unfinished prices on some days (16 Dec: 54.83 instead of 55.98). The prices were replaced, the model was not touched. With the March 2027 contract only: 21 calls, 12 right, 6 no change, 3 wrong.
+
+## What other projects tried (read on 1 Jan 2027)
+| Project | What it does | What they report | Our reading |
+|---|---|---|---|
+| siva-prabaharan/commodity-procurement-engine | Monthly palm and crude forecast, and when to buy stock | Machine learning beat simple history by 2 to 3% at 1 month only. Simple history won at 3 and 6 months. News did not help. Their buying rule saved 0.72% on palm oil if storage costs 10% a year, nothing above about 14% | Most careful of the group; same lessons as ours |
+| JordanSchwartzman/us-china-ag-futures-spillovers | Do US farm prices move Chinese prices the next day? | Yes, and it still holds in 2014 to 2026. Trading profit from it mostly vanished | Supports our main idea: Chicago moves first, others follow |
+| omarmohdharis/Palm-Oil-Futures | Buy/sell signal for Malaysian palm oil, about 3 days ahead | Sharpe about 0.6 in 2021 to 2026; only acts when confident | Modest, honestly described; not a proven system |
+| Neto25-creator/machine-learning-soja | Brazil soybean price 1 to 4 days ahead (XGBoost, 72 inputs) | "99.6% accuracy" on one 4-day test | On those 4 days its error was 0.49 and "no change" was 0.48, so no gain shown |
+| tngkuanas/StatArbFCPO | Palm oil spread trading | "70% win rate, 46% a month" | NOT real: the code draws wins at random with a 70% chance (`run_intraday_scalper_simulator.py`, line 97). Its own luck check failed, and its soybean oil version lost 24% |
 
 ## What could help
 New information rather than bigger models: palm oil prices at 8:00 to 9:00 am India time, Indian futures, and more years of Indore rates.

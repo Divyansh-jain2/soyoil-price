@@ -16,7 +16,8 @@ Read README.md, common.py, backtest.py, final.py, predict.py, sentiment.py and m
 ## Progress (1 Jan 2027)
 - Step 1: done for Indore (sopa.org works, no robots rules found). Yahoo's robots file forbids automated downloads, so Chicago is typed by hand for now.
 - Step 2: done. `test_dates.py` checks 1,109 past days plus Saturday, Monday, holiday and midnight cases.
-- Step 3: done with Chicago prices from a public project: 22 calls, 11 right, 6 no change, 5 wrong (see MODELS.md). Download sites checked and NOT usable by a program: Yahoo query1, data.nasdaq.com, Investing.com, Barchart, CME, Stooq. Do not work around their blocks.
+- All three prices by date: `data/all_prices.csv`. Start new work from this table.
+- Step 3: done: 19 calls, 10 right, 6 no change, 3 wrong (corrected Chicago prices, see MODELS.md). Download sites checked and NOT usable by a program: Yahoo query1, data.nasdaq.com, Investing.com, Barchart, CME, Stooq. Do not work around their blocks.
 - Step 4: started. SOPA's page shows no publishing time. At 16:33 India time on 1 Jan 2027 that day's rate was not up yet (or it was a holiday). Check on more days.
 - Step 5: done for now. `collect_news.py` gathered 11,923 dated headlines from GDELT (open data), 2023 to 2026. Gaps: 23 Mar 2023 and 14 Jun to 1 Jul 2025 have no GDELT file.
   News FAILED the test (`test_news.py`, rules committed before the result), so it stays out of the daily call. See MODELS.md.

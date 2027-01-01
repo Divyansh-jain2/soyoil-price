@@ -34,7 +34,12 @@ Palm oil prices are saved in `data/palm.csv` on each run; the site shows only th
 ## Data
 - Indore rates: sopa.org, 2023 to 2026. The lower figure of each daily range is used.
 - Chicago soyoil (ZL): Yahoo Finance data via github.com/Neto25-creator/machine-learning-soja, to 5 Oct 2026. The last row (5 Oct, 69.76) was saved at 11:56 UTC, before Chicago closed, so it is not a final close. It must be replaced when new data is added.
-- Chicago, 10 Sep to 31 Dec 2026: `data/cbot_soyoil_late2026.csv`, from github.com/shujaipad/Meridian (originally Yahoo). Less certain than the older file.
+- **All prices in one table: `data/all_prices.csv`** (2 Jan 2023 to 31 Dec 2026, one row per date). Built by `build_prices.py`.
+  - Indore: SOPA. Chicago: Yahoo copy in github.com/BMR-Com/cftc-cot-full, nearest contract. Malaysia: TradingView copy in github.com/VoltXCIV/ChronoGaze, benchmark contract; official MPOC settlements for 16 to 30 Dec 2026.
+  - An empty cell means no price for that market that day (closed, or not yet final). Nothing is filled in.
+  - TIMING: Chicago's price for a date is known only after midnight in India, so a morning forecast may use only earlier Chicago and Malaysia rows.
+  - Both futures series change contract month from time to time, which adds small jumps. Malaysia's are marked in `note`; Chicago's are not.
+- Chicago after the older file: `data/cbot_soyoil_late2026.csv` (5 Oct to 30 Dec 2026), same source.
 - Malaysian palm oil, Jun 2022 to Jul 2026: `data/palm_history.csv`, from github.com/tngkuanas/StatArbFCPO (originally TradingView). Neither project states a licence.
 - USD/INR and Brent: github.com/datasets. Tested, not used in the final model.
 - News: `data/news.csv` has 81 Business Standard headlines. `data/news_gdelt.csv` has 11,923 from the GDELT Project (gdeltproject.org), wording taken from the web link.
