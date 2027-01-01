@@ -20,7 +20,9 @@ Read README.md, common.py, backtest.py, final.py, predict.py, sentiment.py and m
   Checked on 1 Jan 2027, none usable by a program: Yahoo query1 (robots file forbids), data.nasdaq.com (robots file forbids data downloads), Investing.com (blocks robots, 403), Barchart (robots file allows pages, but it answers with an empty robot-check page), CME and Stooq (connection cut). Do not work around these.
   Next: the owner downloads a daily Chicago soyoil history by hand, 1 Sep to 31 Dec 2026, and adds the file. Check it against the old file in September first.
 - Step 4: started. SOPA's page shows no publishing time. At 16:33 India time on 1 Jan 2027 that day's rate was not up yet (or it was a holiday). Check on more days.
-- Step 5: not started. Business Standard refuses automated access (403).
+- Step 5: done for now. `collect_news.py` gathered 11,923 dated headlines from GDELT (open data), 2023 to 2026. Gaps: 23 Mar 2023 and 14 Jun to 1 Jul 2025 have no GDELT file.
+  News FAILED the test (`test_news.py`, rules committed before the result), so it stays out of the daily call. See MODELS.md.
+- Model contest: done. Nothing beat the current model. See MODELS.md.
 - Step 6: saving and scoring done (`forecast_log.csv`, `SCORE.md`). Schedule not set up.
 
 ## Do this in order

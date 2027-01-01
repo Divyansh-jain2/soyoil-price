@@ -29,7 +29,8 @@ robots file that forbids automated use, so it was removed.
 - Indore rates: sopa.org, 2023 to 2026. The lower figure of each daily range is used.
 - Chicago soyoil (ZL): Yahoo Finance data via github.com/Neto25-creator/machine-learning-soja, to 5 Oct 2026. The last row (5 Oct, 69.76) was saved at 11:56 UTC, before Chicago closed, so it is not a final close. It must be replaced when new data is added.
 - USD/INR and Brent: github.com/datasets. Tested, not used in the final model.
-- News: Business Standard edible oil headlines. Only 81, about two a month.
+- News: `data/news.csv` has 81 Business Standard headlines. `data/news_gdelt.csv` has 11,923 from the GDELT Project (gdeltproject.org), wording taken from the web link.
+- Model contest and news test results: see MODELS.md. To rerun: `pip install torch chronos-forecasting`, then `python pipeline.py`.
 
 ## Rebuild
 `python backtest.py` (comparison), `python errors.py` (mistakes), `python final.py` (final test and model.json).

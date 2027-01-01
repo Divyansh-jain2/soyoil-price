@@ -46,6 +46,19 @@ The current model was itself tuned on 2024-2025, which gives it some advantage h
 ## Why the big models do not win
 Nearly all the useful information is one number: last night's Chicago move. About 900 days is very little for a network, and the good networks mostly rediscover the same rule (their forecasts are 87 to 93% correlated with the current model's).
 
+## News test (`python test_news.py`, 2023 to 2025 only)
+9,759 headlines, 1,545 of them with a clear price meaning. None of the three ways of using them passed.
+
+| | Error cut 2024 | Error cut 2025 | Right 2024 | Right 2025 | Verdict |
+|---|---|---|---|---|---|
+| Current model (refitted monthly here) | 6.9% | 8.1% | 80% | 78% | stays |
+| + all news | 8.0% | 7.9% | 80% | 75% | fail |
+| + Indian duty news | 4.1% | 6.8% | 80% | 78% | fail |
+| + palm oil news | 7.1% | 7.1% | 80% | 76% | fail |
+
+Limits: the word rules misread some headlines (an Indonesian export duty cut, or scrapping a duty-free quota, can be scored as an Indian duty cut).
+Duty news came on only 58 days in three years, too few to learn a reliable size of effect. That does not mean duty changes are harmless.
+
 ## What could help
-New information rather than bigger models: palm oil prices (Bursa Malaysia), Indian futures, import duty and news, and more years of Indore rates.
+New information rather than bigger models: palm oil prices (Bursa Malaysia), Indian futures, and more years of Indore rates.
 The average of current model and networks may be run beside the daily call in 2027, as a trial only.
